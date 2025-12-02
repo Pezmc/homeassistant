@@ -5,10 +5,10 @@ blueprint:
     actions based on short, long, double, triple, quadruple, and quintuple presses.
     Compatible with the Xiaomi Mija Button using the zhaquirks.xiaomi.mija.sensor_switch.MijaButton quirk.
   domain: automation
-  source_url: https://community.home-assistant.io/t/zha-xiaomi-mi-wireless-switch-multi-press-blueprint
+  source_url: https://github.com/Pezmc/homeassistant/blob/main/blueprints/automation/zha_xiaomi_mi_wireless_switch_multi_press/zha_xiaomi_mi_wireless_switch_multi_press.yaml
   homeassistant:
     min_version: "2024.8.0"
-
+    
   input:
     remote:
       name: Switch
@@ -22,7 +22,11 @@ blueprint:
       description: Runs on a single short press.
       default: []
       selector:
-        action: {}
+        device:
+          integration: zha
+          manufacturer: LUMI
+          model: lumi.sensor_switch
+          multiple: false
 
     long_press_actions:
       name: Long press actions
