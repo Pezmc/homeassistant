@@ -1,0 +1,148 @@
+blueprint:
+  name: ZHA – Xiaomi Mi Wireless Switch (lumi.sensor_switch) multi-press
+  description: >
+    Use the Xiaomi Mi Wireless Switch (model lumi.sensor_switch) via ZHA to trigger
+    actions based on short, long, double, triple, quadruple, and quintuple presses.
+    Compatible with the Xiaomi Mija Button using the zhaquirks.xiaomi.mija.sensor_switch.MijaButton quirk.
+  domain: automation
+  source_url: https://community.home-assistant.io/t/zha-xiaomi-mi-wireless-switch-multi-press-blueprint
+  homeassistant:
+    min_version: "2024.8.0"
+
+  input:
+    remote:
+      name: Switch
+      description: The Xiaomi Mi Wireless Switch to use.
+      selector:
+        device:
+          integration: zha
+
+    short_press_actions:
+      name: Short press actions
+      description: Runs on a single short press.
+      default: []
+      selector:
+        action: {}
+
+    long_press_actions:
+      name: Long press actions
+      description: Runs on a long press.
+      default: []
+      selector:
+        action: {}
+
+    double_press_actions:
+      name: Double press actions
+      description: Runs on a double press.
+      default: []
+      selector:
+        action: {}
+
+    triple_press_actions:
+      name: Triple press actions
+      description: Runs on a triple press.
+      default: []
+      selector:
+        action: {}
+
+    quadruple_press_actions:
+      name: Quadruple press actions
+      description: Runs on a quadruple press.
+      default: []
+      selector:
+        action: {}
+
+    quintuple_press_actions:
+      name: Quintuple press actions
+      description: Runs on a quintuple press.
+      default: []
+      selector:
+        action: {}
+
+mode: restart
+max_exceeded: silent
+
+trigger:
+  - platform: device
+    domain: zha
+    device_id: !input remote
+    type: remote_button_short_press
+    subtype: button
+    id: short
+
+  - platform: device
+    domain: zha
+    device_id: !input remote
+    type: remote_button_long_press
+    subtype: button
+    id: long
+
+  - platform: device
+    domain: zha
+    device_id: !input remote
+    type: remote_button_double_press
+    subtype: button
+    id: double
+
+  - platform: device
+    domain: zha
+    device_id: !input remote
+    type: remote_button_triple_press
+    subtype: button
+    id: triple
+
+  - platform: device
+    domain: zha
+    device_id: !input remote
+    type: remote_button_quadruple_press
+    subtype: button
+    id: quadruple
+
+  - platform: device
+    domain: zha
+    device_id: !input remote
+    type: remote_button_quintuple_press
+    subtype: button
+    id: quintuple
+
+condition: []
+
+action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: short
+        sequence: !input short_press_actions
+
+      - conditions:
+          - condition: trigger
+            id: long
+        sequence: !input long_press_actions
+
+      - conditions:
+          - condition: trigger
+            id: double
+        sequence: !input double_press_actions
+
+      - conditions:
+          - condition: trigger
+            id: triple
+        sequence: !input triple_press_actions
+
+      - conditions:
+          - condition: trigger
+            id: quadruple
+        sequence: !input quadruple_press_actions
+
+      - conditions:
+          - condition: trigger
+            id: quintuple
+        sequence: !input quintuple_press_actions
+
+    default:
+      - service: logbook.log
+        data:
+          name: Xiaomi Mi Wireless Switch
+          message: >
+            Unknown button press type received: {{ trigger.id }}
+
