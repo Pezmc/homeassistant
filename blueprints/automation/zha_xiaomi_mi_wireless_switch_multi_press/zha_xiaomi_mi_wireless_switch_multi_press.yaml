@@ -16,17 +16,16 @@ blueprint:
       selector:
         device:
           integration: zha
+          manufacturer: LUMI
+          model: lumi.sensor_switch
+          multiple: false
 
     short_press_actions:
       name: Short press actions
       description: Runs on a single short press.
       default: []
       selector:
-        device:
-          integration: zha
-          manufacturer: LUMI
-          model: lumi.sensor_switch
-          multiple: false
+        action: {}
 
     long_press_actions:
       name: Long press actions
