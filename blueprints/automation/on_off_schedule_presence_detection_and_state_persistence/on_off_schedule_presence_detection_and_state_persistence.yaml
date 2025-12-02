@@ -1,0 +1,145 @@
+blueprint:
+  name: On-Off schedule with presence detection and state persistence
+  description: "# On-Off schedule with presence detection and state persistence
+  
+    A simple on-off schedule,
+    with presence detection, ensuring the target device only turns on when someone is home.
+    Includes state persistence across disruptive events, making sure the target device
+    is always in the expected state.
+   
+    **Presence Detection:**
+    - Only turns ON if presence indicates someone is home
+    - Presence entity can be a group, person, or binary_sensor
+    - Unknown presence can be treated as 'home' (default: true)
+    - Always runs unless household is confirmed empty
+    
+    \U0001F4D5 Based on EPMatt's blueprint with presence detection added.
+    
+    ℹ️ Version 2025.09.05"
+  source_url: https://raw.githubusercontent.com/pezmc/homeassistant/main/blueprints/automation/on_off_schedule_presence_detection_and_state_persistence/on_off_schedule_presence_detection_and_state_persistence.yaml
+  domain: automation
+  input:
+    automation_target:
+      name: (Required) Automation target
+      description: The target which the automation will turn on and off based on the
+        provided schedule.
+      selector:
+        target: {}
+    on_time:
+      name: (Required) On Time
+      description: Time when the target should be placed in the on state.
+      selector:
+        time: {}
+    off_time:
+      name: (Required) Off Time
+      description: Time when the target should be placed in the off state.
+      selector:
+        time: {}
+    custom_trigger_event:
+      name: (Optional) Custom Trigger Event
+      description: A custom event which can trigger the state check (eg. a powercut
+        event reported by external integrations).
+      default: ''
+      selector:
+        text: {}
+    trigger_at_homeassistant_startup:
+      name: (Optional) Trigger at Home Assistant startup
+      description: Trigger the target state check and enforcement at Home Assistant
+        startup.
+      default: true
+      selector:
+        boolean: {}
+    presence_entity:
+      name: (Optional) Presence entity
+      description: >
+        A group/person/binary_sensor that represents "someone is home".
+        Examples:
+          - group.household (recommended: a Helper group of persons)
+          - person.pez (single person)
+          - binary_sensor.anyone_home (custom)
+        If not provided, presence detection is disabled.
+      default: ''
+      selector:
+        entity:
+          multiple: false
+          domain:
+            - group
+            - person
+            - binary_sensor
+    consider_unknown_as_home:
+      name: (Optional) Treat unknown presence as home
+      description: If presence state is 'unknown', treat it as home (default: true)
+      default: true
+      selector:
+        boolean: {}
+variables:
+  off_time: !input off_time
+  on_time: !input on_time
+  trigger_at_homeassistant_startup: !input trigger_at_homeassistant_startup
+  presence_entity: !input presence_entity
+  consider_unknown_as_home: !input consider_unknown_as_home
+  time_fmt: '%H:%M:%S'
+  first_event: '{{ on_time if strptime(on_time,time_fmt).time() < strptime(off_time,time_fmt).time()
+    else off_time }}'
+  second_event: '{{ on_time if strptime(on_time,time_fmt).time() >= strptime(off_time,time_fmt).time()
+    else off_time }}'
+mode: single
+max_exceeded: silent
+trigger:
+- platform: time
+  at:
+  - !input on_time
+  - !input off_time
+- platform: homeassistant
+  event: start
+- platform: event
+  event_type: !input custom_trigger_event
+condition:
+- condition: template
+  value_template: '{{ trigger.platform!="homeassistant" or trigger_at_homeassistant_startup
+    }}'
+action:
+- choose:
+  - conditions:
+    - condition: template
+      value_template: '{{ now().time() >= strptime(first_event,time_fmt).time() and
+        now().time() < strptime(second_event,time_fmt).time() }}'
+    - condition: template
+      value_template: >
+        {% if first_event == on_time %}
+          {% if presence_entity | length == 0 %}
+            true
+          {% else %}
+            {% set st = states(presence_entity) %}
+            {% set is_home = st in ['home','on'] %}
+            {% set is_unknown = st == 'unknown' %}
+            {{ is_home or (is_unknown and consider_unknown_as_home) }}
+          {% endif %}
+        {% else %}
+          true
+        {% endif %}
+    sequence:
+    - service: homeassistant.{{ "turn_on" if first_event == on_time else "turn_off"}}
+      target: !input automation_target
+  - conditions:
+    - condition: template
+      value_template: '{{ not (now().time() >= strptime(first_event,time_fmt).time() and
+        now().time() < strptime(second_event,time_fmt).time()) }}'
+    - condition: template
+      value_template: >
+        {% if second_event == on_time %}
+          {% if presence_entity | length == 0 %}
+            true
+          {% else %}
+            {% set st = states(presence_entity) %}
+            {% set is_home = st in ['home','on'] %}
+            {% set is_unknown = st == 'unknown' %}
+            {{ is_home or (is_unknown and consider_unknown_as_home) }}
+          {% endif %}
+        {% else %}
+          true
+        {% endif %}
+    sequence:
+    - service: homeassistant.{{ "turn_on" if second_event == on_time else "turn_off"}}
+      target: !input automation_target
+
