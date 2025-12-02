@@ -67,42 +67,42 @@ trigger:
     domain: zha
     device_id: !input remote
     type: remote_button_short_press
-    subtype: button
+    subtype: remote_button_short_press
     id: short
 
   - platform: device
     domain: zha
     device_id: !input remote
     type: remote_button_long_press
-    subtype: button
+    subtype: remote_button_long_press
     id: long
 
   - platform: device
     domain: zha
     device_id: !input remote
     type: remote_button_double_press
-    subtype: button
+    subtype: remote_button_double_press
     id: double
 
   - platform: device
     domain: zha
     device_id: !input remote
     type: remote_button_triple_press
-    subtype: button
+    subtype: remote_button_triple_press
     id: triple
 
   - platform: device
     domain: zha
     device_id: !input remote
     type: remote_button_quadruple_press
-    subtype: button
+    subtype: remote_button_quadruple_press
     id: quadruple
 
   - platform: device
     domain: zha
     device_id: !input remote
     type: remote_button_quintuple_press
-    subtype: button
+    subtype: remote_button_quintuple_press
     id: quintuple
 
 condition: []
