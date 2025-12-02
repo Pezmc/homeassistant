@@ -68,7 +68,7 @@ blueprint:
             - binary_sensor
     consider_unknown_as_home:
       name: (Optional) Treat unknown presence as home
-      description: If presence state is 'unknown', treat it as home (default: true)
+      description: "If presence state is unknown, treat it as home (default: true)"
       default: true
       selector:
         boolean: {}
